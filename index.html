@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Command Center</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 25%),
+        radial-gradient(circle at top right, rgba(168, 85, 247, 0.12), transparent 25%),
+        linear-gradient(135deg, #020617, #0f172a 45%, #111827);
+      color: white;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    .header-box, .search-box, .filter-box, .top-box, .recommend-box, .prompt-library-box,
+    .custom-manager-box, .card, .prompt-card, .quick-card, .task-btn, .result-box,
+    .library-card, .custom-card {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+
+    .header-box {
+      padding: 28px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 42px;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .owner-line {
+      text-align: center;
+      color: #7dd3fc;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .search-box, .filter-box {
+      padding: 18px;
+    }
+
+    .search-label, .filter-label {
+      display: block;
+      margin-bottom: 10px;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    #searchInput, #categoryFilter, #customPromptTitle, #customPromptText {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(2, 6, 23, 0.8);
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    #searchInput::placeholder,
+    #customPromptTitle::placeholder,
+    #customPromptText::placeholder {
+      color: #94a3b8;
+    }
+
+    #customPromptText {
+      min-height: 180px;
+      resize: vertical;
+      font-family: Arial, sans-serif;
+    }
+
+    .top-box, .recommend-box, .prompt-library-box, .custom-manager-box {
+      padding: 24px;
+      margin-bottom: 28px;
+    }
+
+    .helper-title {
+      font-size: 24px;
+      margin-bottom: 12px;
+      color: #f8fafc;
+    }
+
+    .helper-text {
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .mini-note {
+      margin-top: 10px;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .recommend-grid, .library-grid, .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .task-btn, .library-card, .custom-card {
+      padding: 18px;
+      transition: 0.22s ease;
+    }
+
+    .task-btn {
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .task-btn:hover, .library-card:hover, .custom-card:hover,
+    .card:hover, .prompt-card:hover, .quick-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.45);
+      background: rgba(30, 41, 59, 0.78);
+    }
+
+    .task-title, .library-title, .custom-title {
+      font-size: 17px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .task-desc, .library-desc, .custom-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 22px;
+    }
+
+    .result-box h3 {
+      margin-bottom: 12px;
+      color: #7dd3fc;
+      font-size: 22px;
+    }
+
+    .result-label {
+      font-weight: bold;
+      color: #f8fafc;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .result-text {
+      color: #cbd5e1;
+      line-height: 1.7;
+      font-size: 15px;
+      white-space: pre-wrap;
+    }
+
+    .action-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .action-btn, .copy-btn, .delete-btn {
+      border: none;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .action-btn, .copy-btn {
+      background: linear-gradient(135deg, #38bdf8, #7c3aed);
+    }
+
+    .delete-btn {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .action-btn:hover, .copy-btn:hover, .delete-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .section {
+      margin-bottom: 34px;
+    }
+
+    .section-title {
+      font-size: 24px;
+      margin-bottom: 16px;
+      padding-left: 10px;
+      border-left: 5px solid #38bdf8;
+      color: #f8fafc;
+    }
+
+    .quick-grid, .container, .prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .card, .prompt-card, .quick-card {
+      padding: 22px;
+      transition: 0.22s ease;
+    }
+
+    .card a, .quick-card a {
+      text-decoration: none;
+      color: white;
+      display: block;
+    }
+
+    .emoji {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .tool-name, .prompt-name {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .tool-use, .prompt-use {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .hidden-text { display: none; }
+
+    .footer-note {
+      margin-top: 20px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 850px) {
+      .controls { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 32px; }
+      .section-title, .helper-title { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-box">
+    <h1>AI Command Center</h1>
+    <p class="subtitle">Launch the best AI for the right mission</p>
+    <div class="owner-line">Mr. Thomas Control Room</div>
+  </div>
+
+  <div class="controls">
+    <div class="search-box">
+      <label class="search-label" for="searchInput">Search AI tools or prompts</label>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Try: coding, research, Claude, image, startup..."
+        onkeyup="filterDashboard()"
+      />
+    </div>
+
+    <div class="filter-box">
+      <label class="filter-label" for="categoryFilter">Filter by category</label>
+      <select id="categoryFilter" onchange="filterDashboard()">
+        <option value="all">All Categories</option>
+        <option value="favorites">Favorites</option>
+        <option value="prompts">Prompt Vault</option>
+        <option value="library">My Prompt Library</option>
+        <option value="custom">Custom Prompt Manager</option>
+        <option value="coding">Coding & Engineering</option>
+        <option value="research">Research & Analysis</option>
+        <option value="writing">Writing & Content</option>
+        <option value="image">Image & Design</option>
+        <option value="video">Video & Media</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="top-box">
+    <div class="helper-title">Which AI should I use?</div>
+    <div class="helper-text">
+      <strong>ChatGPT</strong> = strategy, planning, structured thinking, step-by-step builds<br>
+      <strong>Claude</strong> = long documents, long writing, large code files, deep reading<br>
+      <strong>Perplexity</strong> = fast web research and source-based answers<br>
+      <strong>Cursor</strong> = editing real software projects directly<br>
+      <strong>Midjourney / Leonardo</strong> = visuals, branding, concepts, mockups<br>
+      <strong>Runway / Pika / HeyGen</strong> = video, avatars, media creation
+    </div>
+    <div class="mini-note">
+      Mr. Thomas rule: Use ChatGPT first to design the plan, then hand the job to the best specialized AI when needed.
+    </div>
+  </div>
+
+  <div class="recommend-box">
+    <div class="helper-title">AI Recommendation Engine</div>
+    <div class="helper-text">
+      Click a task below and the dashboard will tell you which AI to use first, why, and what prompt to paste into it.
+    </div>
+
+    <div class="recommend-grid">
+      <div class="task-btn" onclick="showRecommendation('document')">
+        <div class="task-title">Analyze Long Document</div>
+        <div class="task-desc">Best for books, contracts, reports, large PDFs, and long files.</div>
+      </div>
+
+      <div class="task-btn" onclick="showRecommendation('code')">
+        <div class="task-title">Write or Debug Code</div>
+        <div class="task-desc">Best for software building, fixing bugs, and project structure help.</div>
+      </div>
+
+      <div class="task-btn" onclick="showRecommendation('research')">
+        <div class="task-title">Research Latest Info</div>
+        <div class="task-desc">Best for current tools, news, competitors, and source-backed findings.</div>
+      </div>
+
+      <div class="task-btn" onclick="showRecommendation('writing')">
+        <div class="task-title">Write Content</div>
+        <div class="task-desc">Best for blogs, lessons, outlines, long writing, and polished drafts.</div>
+      </div>
+
+      <div class="task-btn" onclick="showRecommendation('logo')">
+        <div class="task-title">Create Logo or Design</div>
+        <div class="task-desc">Best for branding, product visuals, concept art, and mockups.</div>
+      </div>
+
+      <div class="task-btn" onclick="showRecommendation('video')">
+        <div class="task-title">Create AI Video</div>
+        <div class="task-desc">Best for avatar videos, short media, cinematic AI clips, and editing.</div>
+      </div>
+    </div>
+
+    <div class="result-box" id="recommendationResult">
+      <h3>Recommendation Ready</h3>
+      <div class="result-text">Click any task above to get the best AI recommendation.</div>
+    </div>
+  </div>
+
+  <div class="prompt-library-box dashboard-section" data-category="library">
+    <div class="helper-title">My Prompt Library</div>
+    <div class="helper-text">
+      These are your personal high-value prompt categories. Click any one and the dashboard will load the prompt for you to copy.
+    </div>
+
+    <div class="library-grid">
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('longevity')">
+        <div class="library-title">Longevity</div>
+        <div class="library-desc">Diet, fasting, training, sauna, cold exposure, recovery, vitality.</div>
+      </div>
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('wealth')">
+        <div class="library-title">Wealth</div>
+        <div class="library-desc">Diversification, tax strategy, real estate, stocks, legacy, protection.</div>
+      </div>
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('education')">
+        <div class="library-title">Education</div>
+        <div class="library-desc">Learning roadmaps, skill stacks, 90-day mastery, beginner-to-expert plans.</div>
+      </div>
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('saas')">
+        <div class="library-title">$1.99 SaaS</div>
+        <div class="library-desc">App ideas, MVPs, monetization, scale, launch planning, growth.</div>
+      </div>
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('agents')">
+        <div class="library-title">AI Agents</div>
+        <div class="library-desc">Autonomous AI assistants, workflows, systems, modular builds.</div>
+      </div>
+      <div class="library-card searchable-item" onclick="showLibraryPrompt('coding')">
+        <div class="library-title">Coding</div>
+        <div class="library-desc">Project architecture, debugging, software builds, deployment.</div>
+      </div>
+    </div>
+
+    <div class="result-box" id="libraryResult">
+      <h3>Prompt Library Ready</h3>
+      <div class="result-text">Click a prompt category above to load one of your custom prompts.</div>
+    </div>
+  </div>
+
+  <div class="custom-manager-box dashboard-section" data-category="custom">
+    <div class="helper-title">Custom Prompt Manager</div>
+    <div class="helper-text">
+      Add your own prompts here. They will stay saved in this browser on this computer.
+    </div>
+
+    <div class="form-grid">
+      <input type="text" id="customPromptTitle" placeholder="Prompt title, example: Hedge Fund Analysis Prompt" />
+      <textarea id="customPromptText" placeholder="Paste your full custom prompt here..."></textarea>
+      <div class="action-row">
+        <button class="action-btn" onclick="saveCustomPrompt()">Save Prompt</button>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <h3>Saved Custom Prompts</h3>
+      <div id="customPromptList" class="custom-grid" style="margin-top: 16px;"></div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="favorites">
+    <h2 class="section-title">Favorites</h2>
+    <div class="quick-grid">
+      <div class="quick-card searchable-item">
+        <a href="https://chat.openai.com" target="_blank">
+          <div class="emoji">⭐</div>
+          <div class="tool-name">ChatGPT</div>
+          <div class="tool-use">Main strategist, builder, planner, prompt creator, and system designer.</div>
+        </a>
+      </div>
+      <div class="quick-card searchable-item">
+        <a href="https://claude.ai" target="_blank">
+          <div class="emoji">⭐</div>
+          <div class="tool-name">Claude</div>
+          <div class="tool-use">Best for long text, large files, and deep reading tasks.</div>
+        </a>
+      </div>
+      <div class="quick-card searchable-item">
+        <a href="https://www.perplexity.ai" target="_blank">
+          <div class="emoji">⭐</div>
+          <div class="tool-name">Perplexity</div>
+          <div class="tool-use">Best for current research, source-backed answers, and quick findings.</div>
+        </a>
+      </div>
+      <div class="quick-card searchable-item">
+        <a href="https://cursor.com" target="_blank">
+          <div class="emoji">⭐</div>
+          <div class="tool-name">Cursor</div>
+          <div class="tool-use">Best for real coding workflow and editing software projects.</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="prompts">
+    <h2 class="section-title">Prompt Vault</h2>
+    <div class="prompt-grid">
+      <div class="prompt-card searchable-item">
+        <div class="prompt-name">ChatGPT Operator Mode</div>
+        <div class="prompt-use">Use for strategy, execution, systems thinking, and step-by-step building.</div>
+        <button class="copy-btn" onclick="copyPrompt('prompt1')">Copy Prompt</button>
+        <div class="hidden-text" id="prompt1">OPERATOR MODE
+
+Act as a senior software engineer, AI architect, startup strategist, and systems designer.
+
+Focus on building real scalable systems, not theory.
+
+Rules:
+- No fluff.
+- Give the single best solution.
+- Explain clearly like teaching a beginner.
+- For complex builds provide only Step 1 first and wait for confirmation before Step 2.
+- Prefer real code, real tools, and real platforms.
+- Optimize for low cost, automation, scalability, and long-term profit.
+- If an idea is weak, say so and recommend a stronger approach.
+
+Whenever possible include a Strategic Upgrade idea that could 10x the result.</div>
+      </div>
+
+      <div class="prompt-card searchable-item">
+        <div class="prompt-name">Claude Long Document Prompt</div>
+        <div class="prompt-use">Use for large PDFs, contracts, books, reports, and codebase reading.</div>
+        <button class="copy-btn" onclick="copyPrompt('prompt2')">Copy Prompt</button>
+        <div class="hidden-text" id="prompt2">Act as a high-level research analyst.
+
+Analyze the full document and extract:
+
+1. The main purpose
+2. The most important insights
+3. Key risks or weaknesses
+4. Actionable recommendations
+5. A plain-English summary a beginner can understand
+
+Be thorough, structured, and avoid fluff.</div>
+      </div>
+
+      <div class="prompt-card searchable-item">
+        <div class="prompt-name">Perplexity Research Prompt</div>
+        <div class="prompt-use">Use for current facts, market research, competitors, latest tools, and citations.</div>
+        <button class="copy-btn" onclick="copyPrompt('prompt3')">Copy Prompt</button>
+        <div class="hidden-text" id="prompt3">Research this topic deeply using current web sources.
+
+Give me:
+1. The best current answer
+2. The top tools or companies involved
+3. Key pros and cons
+4. Important recent developments
+5. Source-backed findings with links</div>
+      </div>
+
+      <div class="prompt-card searchable-item">
+        <div class="prompt-name">Cursor Coding Prompt</div>
+        <div class="prompt-use">Use inside a real code project when you want focused software help.</div>
+        <button class="copy-btn" onclick="copyPrompt('prompt4')">Copy Prompt</button>
+        <div class="hidden-text" id="prompt4">Act as a senior full-stack engineer.
+
+Review this project and help me:
+1. Identify the current structure
+2. Find bugs or weak points
+3. Improve code quality
+4. Recommend the next best implementation step
+5. Keep the solution simple, scalable, and beginner-friendly</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="coding">
+    <h2 class="section-title">Coding & Engineering AI</h2>
+    <div class="container">
+      <div class="card searchable-item"><a href="https://chat.openai.com" target="_blank"><div class="emoji">💻</div><div class="tool-name">ChatGPT</div><div class="tool-use">Planning apps, explaining code, debugging, step-by-step building.</div></a></div>
+      <div class="card searchable-item"><a href="https://claude.ai" target="_blank"><div class="emoji">🧠</div><div class="tool-name">Claude</div><div class="tool-use">Analyzing long files, reviewing code, handling large blocks of text.</div></a></div>
+      <div class="card searchable-item"><a href="https://cursor.com" target="_blank"><div class="emoji">⌨️</div><div class="tool-name">Cursor</div><div class="tool-use">Editing entire projects directly inside a coding environment.</div></a></div>
+      <div class="card searchable-item"><a href="https://github.com/features/copilot" target="_blank"><div class="emoji">🤖</div><div class="tool-name">GitHub Copilot</div><div class="tool-use">Code suggestions while actively programming.</div></a></div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="research">
+    <h2 class="section-title">Research & Analysis AI</h2>
+    <div class="container">
+      <div class="card searchable-item"><a href="https://www.perplexity.ai" target="_blank"><div class="emoji">🔎</div><div class="tool-name">Perplexity</div><div class="tool-use">Fast web research, quick answers, and source-backed searching.</div></a></div>
+      <div class="card searchable-item"><a href="https://consensus.app" target="_blank"><div class="emoji">📚</div><div class="tool-name">Consensus</div><div class="tool-use">Science-based questions and research paper summaries.</div></a></div>
+      <div class="card searchable-item"><a href="https://elicit.com" target="_blank"><div class="emoji">🧪</div><div class="tool-name">Elicit</div><div class="tool-use">Academic papers, evidence gathering, literature review work.</div></a></div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="writing">
+    <h2 class="section-title">Writing & Content AI</h2>
+    <div class="container">
+      <div class="card searchable-item"><a href="https://chat.openai.com" target="_blank"><div class="emoji">✍️</div><div class="tool-name">ChatGPT</div><div class="tool-use">Structured writing, outlines, blogs, lessons, and content systems.</div></a></div>
+      <div class="card searchable-item"><a href="https://claude.ai" target="_blank"><div class="emoji">📄</div><div class="tool-name">Claude</div><div class="tool-use">Long-form writing, rewriting, and handling large drafts.</div></a></div>
+      <div class="card searchable-item"><a href="https://www.jasper.ai" target="_blank"><div class="emoji">📢</div><div class="tool-name">Jasper</div><div class="tool-use">Marketing content, ad copy, and branded business writing.</div></a></div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="image">
+    <h2 class="section-title">Image & Design AI</h2>
+    <div class="container">
+      <div class="card searchable-item"><a href="https://www.midjourney.com" target="_blank"><div class="emoji">🎨</div><div class="tool-name">Midjourney</div><div class="tool-use">Premium-looking concept art, branding visuals, dramatic designs.</div></a></div>
+      <div class="card searchable-item"><a href="https://leonardo.ai" target="_blank"><div class="emoji">🖼️</div><div class="tool-name">Leonardo AI</div><div class="tool-use">Product mockups, game assets, and design experimentation.</div></a></div>
+      <div class="card searchable-item"><a href="https://stability.ai" target="_blank"><div class="emoji">✨</div><div class="tool-name">Stable Diffusion</div><div class="tool-use">Customizable image generation and creative visual workflows.</div></a></div>
+    </div>
+  </div>
+
+  <div class="section dashboard-section" data-category="video">
+    <h2 class="section-title">Video & Media AI</h2>
+    <div class="container">
+      <div class="card searchable-item"><a href="https://runwayml.com" target="_blank"><div class="emoji">🎬</div><div class="tool-name">Runway</div><div class="tool-use">AI video generation, edits, and creative visual media work.</div></a></div>
+      <div class="card searchable-item"><a href="https://pika.art" target="_blank"><div class="emoji">📹</div><div class="tool-name">Pika</div><div class="tool-use">Short-form AI video generation and animation-style content.</div></a></div>
+      <div class="card searchable-item"><a href="https://www.heygen.com" target="_blank"><div class="emoji">🗣️</div><div class="tool-name">HeyGen</div><div class="tool-use">Avatar videos, talking-head content, and presentations.</div></a></div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    AI Command Center by Mr. Thomas — use the best AI for the right mission.
+  </div>
+
+  <script>
+    function copyPrompt(id) {
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => alert("Prompt copied!"));
+    }
+
+    function filterDashboard() {
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+      const categoryValue = document.getElementById("categoryFilter").value;
+      const sections = document.querySelectorAll(".dashboard-section");
+
+      sections.forEach(section => {
+        const sectionCategory = section.getAttribute("data-category");
+        const matchesCategory = categoryValue === "all" || sectionCategory === categoryValue;
+        const items = section.querySelectorAll(".searchable-item");
+        let visibleCount = 0;
+
+        if (items.length === 0) {
+          section.style.display = matchesCategory ? "" : "none";
+          return;
+        }
+
+        items.forEach(item => {
+          const text = item.innerText.toLowerCase();
+          const matchesSearch = text.includes(searchValue);
+          if (matchesSearch) {
+            item.style.display = "";
+            visibleCount++;
+          } else {
+            item.style.display = "none";
+          }
+        });
+
+        section.style.display = (matchesCategory && visibleCount > 0) ? "" : "none";
+      });
+    }
+
+    const recommendations = {
+      document: {
+        ai: "Claude",
+        url: "https://claude.ai",
+        why: "Claude is best for very long documents, contracts, books, large PDFs, and big code files because it handles large amounts of text extremely well.",
+        prompt: `Act as a high-level research analyst.
+
+Analyze this full document and give me:
+
+1. The main purpose
+2. The most important insights
+3. The top risks, weaknesses, or red flags
+4. The most valuable action steps
+5. A plain-English summary a beginner can understand
+
+Be thorough, structured, and avoid fluff.`
+      },
+      code: {
+        ai: "Cursor first, ChatGPT for planning",
+        url: "https://cursor.com",
+        why: "Use ChatGPT first if you need architecture or step-by-step planning. Use Cursor when you are inside the real codebase and want direct project editing and coding help.",
+        prompt: `Act as a senior full-stack engineer.
+
+Review this project and help me:
+
+1. Identify the current structure
+2. Find bugs or weak points
+3. Improve code quality
+4. Recommend the next best implementation step
+5. Keep the solution simple, scalable, and beginner-friendly`
+      },
+      research: {
+        ai: "Perplexity",
+        url: "https://www.perplexity.ai",
+        why: "Perplexity is best for up-to-date web research, current tools, recent news, market scans, and source-backed findings.",
+        prompt: `Research this topic deeply using current web sources.
+
+Give me:
+1. The best current answer
+2. The top tools, companies, or players involved
+3. Key pros and cons
+4. Important recent developments
+5. Source-backed findings with links`
+      },
+      writing: {
+        ai: "Claude for long writing, ChatGPT for structure",
+        url: "https://claude.ai",
+        why: "Use ChatGPT to create the structure, outline, strategy, or teaching flow. Use Claude when you want long-form writing, rewriting, polishing, or large drafts.",
+        prompt: `Act as a high-level writer and editor.
+
+Help me create or improve this content by giving me:
+
+1. A stronger structure
+2. Clearer writing
+3. Better flow
+4. More persuasive or useful wording
+5. A polished final version
+
+Keep it high-quality, organized, and easy to understand.`
+      },
+      logo: {
+        ai: "Midjourney or Leonardo AI",
+        url: "https://www.midjourney.com",
+        why: "Midjourney is excellent for premium-looking brand visuals and concept art. Leonardo AI is strong for mockups, assets, and design experimentation.",
+        prompt: `Create a premium, modern brand concept for this business.
+
+Include:
+1. Logo direction
+2. Visual style
+3. Color mood
+4. Brand feel
+5. Multiple strong design concepts
+
+The result should feel high-end, memorable, and professional.`
+      },
+      video: {
+        ai: "Runway for creative video, HeyGen for avatar videos",
+        url: "https://runwayml.com",
+        why: "Runway is strong for cinematic AI video and visual editing. HeyGen is best for talking-head avatar videos and presentations. Pika is great for shorter creative clips.",
+        prompt: `Help me create a high-quality AI video.
+
+Give me:
+1. The best concept for the video
+2. Scene or shot ideas
+3. Prompt wording for the AI video tool
+4. Style direction
+5. Suggestions to make it feel professional and polished`
+      }
+    };
+
+    function showRecommendation(type) {
+      const result = recommendations[type];
+      document.getElementById("recommendationResult").innerHTML = `
+        <h3>Best AI: ${result.ai}</h3>
+        <span class="result-label">Why this AI?</span>
+        <div class="result-text">${result.why}</div>
+        <span class="result-label">Prompt to use</span>
+        <div class="result-text" id="dynamicPrompt">${result.prompt}</div>
+        <div class="action-row">
+          <a class="action-btn" href="${result.url}" target="_blank">Open ${result.ai}</a>
+          <button class="action-btn" onclick="copyDynamicPrompt()">Copy This Prompt</button>
+        </div>
+      `;
+    }
+
+    function copyDynamicPrompt() {
+      const text = document.getElementById("dynamicPrompt").innerText;
+      navigator.clipboard.writeText(text).then(() => alert("Prompt copied!"));
+    }
+
+    const libraryPrompts = {
+      longevity: {
+        title: "Longevity Superhuman Protocol",
+        prompt: `LONGEVITY SUPERHUMAN PROTOCOL MODE
+
+Act as a team consisting of:
+• a longevity scientist
+• a metabolic health expert
+• an elite athletic trainer
+• a nutritionist specializing in disease prevention
+• a neuroscientist focused on cognitive longevity
+
+Goal:
+Design a complete lifestyle system that maximizes:
+• lifespan
+• healthspan
+• metabolic health
+• cognitive performance
+• physical resilience
+• disease prevention
+
+Include:
+1. Daily schedule
+2. Longevity nutrition system
+3. Intermittent fasting strategy
+4. Weekly fasting structure
+5. Monthly extended fasting protocol
+6. Elite training program
+7. Cold exposure protocol
+8. Sauna protocol
+9. Sleep optimization
+10. Supplement stack
+11. Biomarkers to track
+
+Prioritize scientifically supported methods and high discipline.`
+      },
+      wealth: {
+        title: "Ultra-Wealth Playbook",
+        prompt: `ULTRA-WEALTH PLAYBOOK MODE
+
+Act as a team consisting of:
+• a billionaire wealth strategist
+• a tax attorney
+• a private equity investor
+• a real estate expert
+• an estate planning attorney
+
+Goal:
+Design a financial playbook for someone who has reached millionaire status and wants to build lasting multi-generational wealth.
+
+Include:
+1. Wealth philosophy
+2. Wealth structure
+3. Asset allocation strategy
+4. Income streams
+5. Tax optimization
+6. Asset protection
+7. Generational wealth planning
+8. Philanthropy and legacy
+
+Focus on legal tax reduction, diversification, resilience, and compounding wealth over decades.`
+      },
+      education: {
+        title: "Master Learning Roadmap",
+        prompt: `MASTER LEARNING ROADMAP MODE
+
+Act as a world-class educator and curriculum architect.
+
+Goal:
+Create the most efficient roadmap to master a subject from beginner to expert.
+
+Requirements:
+• assume the learner is a complete beginner
+• explain simply and clearly
+• focus on practical skills and real-world results
+
+Output:
+1. Foundations
+2. Core Skills
+3. Advanced Expertise
+4. Professional-Level Skills
+5. Elite Mastery
+
+For each phase include:
+• key concepts
+• best courses
+• best books
+• best tools
+• practice projects
+• estimated timeline`
+      },
+      saas: {
+        title: "$1.99 SaaS Generator",
+        prompt: `MICRO-SAAS GENERATOR MODE
+
+Act as a startup founder and SaaS product strategist.
+
+Goal:
+Design a simple SaaS application capable of reaching 1 million users at $1.99/month.
+
+Requirements:
+• solve a real everyday problem
+• be extremely simple to use
+• be inexpensive to build initially
+• scale easily
+
+Output:
+1. App name
+2. Problem
+3. Solution
+4. Target users
+5. Key features
+6. MVP
+7. Tech stack
+8. Monetization
+9. Growth strategy
+10. Step-by-step launch plan
+
+Explain why this app could realistically reach 1 million users.`
+      },
+      agents: {
+        title: "Autonomous AI Agent Builder",
+        prompt: `AUTONOMOUS AI AGENT MODE
+
+Act as an AI automation architect.
+
+Goal:
+Design an intelligent AI agent capable of performing tasks autonomously.
+
+Requirements:
+• integrate tools, APIs, and automation
+• be scalable and modular
+• be practical to build
+
+Output:
+1. Purpose
+2. Capabilities
+3. System architecture
+4. Required tools and APIs
+5. Step-by-step build plan
+6. Example workflows
+7. Future upgrades
+
+Explain clearly for beginners and provide Step 1 first for complex builds.`
+      },
+      coding: {
+        title: "AI Engineer Builder",
+        prompt: `AI ENGINEER MODE
+
+Act as a senior AI engineer and system architect.
+
+Goal:
+Design and build a production-ready AI tool or application.
+
+Output:
+1. Problem solved
+2. System architecture overview
+3. Recommended tech stack
+4. Step-by-step build plan
+5. Key code examples
+6. Deployment strategy
+7. Scaling strategy
+
+Rules:
+• practical execution only
+• prefer low-cost tools
+• explain clearly for beginners
+• provide Step 1 first for complex builds`
+      }
+    };
+
+    function showLibraryPrompt(type) {
+      const result = libraryPrompts[type];
+      document.getElementById("libraryResult").innerHTML = `
+        <h3>${result.title}</h3>
+        <span class="result-label">Prompt</span>
+        <div class="result-text" id="libraryDynamicPrompt">${result.prompt}</div>
+        <div class="action-row">
+          <button class="action-btn" onclick="copyLibraryPrompt()">Copy This Prompt</button>
+        </div>
+      `;
+    }
+
+    function copyLibraryPrompt() {
+      const text = document.getElementById("libraryDynamicPrompt").innerText;
+      navigator.clipboard.writeText(text).then(() => alert("Prompt copied!"));
+    }
+
+    function getCustomPrompts() {
+      return JSON.parse(localStorage.getItem("customPrompts") || "[]");
+    }
+
+    function saveCustomPrompts(prompts) {
+      localStorage.setItem("customPrompts", JSON.stringify(prompts));
+    }
+
+    function saveCustomPrompt() {
+      const title = document.getElementById("customPromptTitle").value.trim();
+      const text = document.getElementById("customPromptText").value.trim();
+
+      if (!title || !text) {
+        alert("Please enter both a title and a prompt.");
+        return;
+      }
+
+      const prompts = getCustomPrompts();
+      prompts.push({ title, text });
+      saveCustomPrompts(prompts);
+
+      document.getElementById("customPromptTitle").value = "";
+      document.getElementById("customPromptText").value = "";
+
+      renderCustomPrompts();
+      alert("Custom prompt saved!");
+    }
+
+    function deleteCustomPrompt(index) {
+      const prompts = getCustomPrompts();
+      prompts.splice(index, 1);
+      saveCustomPrompts(prompts);
+      renderCustomPrompts();
+    }
+
+    function copyCustomPrompt(index) {
+      const prompts = getCustomPrompts();
+      navigator.clipboard.writeText(prompts[index].text).then(() => alert("Custom prompt copied!"));
+    }
+
+    function renderCustomPrompts() {
+      const prompts = getCustomPrompts();
+      const container = document.getElementById("customPromptList");
+
+      if (prompts.length === 0) {
+        container.innerHTML = `<div class="custom-desc">No custom prompts saved yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = prompts.map((prompt, index) => `
+        <div class="custom-card searchable-item">
+          <div class="custom-title">${prompt.title}</div>
+          <div class="custom-desc">${prompt.text.substring(0, 140)}${prompt.text.length > 140 ? "..." : ""}</div>
+          <div class="action-row">
+            <button class="action-btn" onclick="copyCustomPrompt(${index})">Copy</button>
+            <button class="delete-btn" onclick="deleteCustomPrompt(${index})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    renderCustomPrompts();
+  </script>
+
+</body>
+</html>
