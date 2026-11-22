@@ -296,6 +296,26 @@
     <div class="owner-line">Mr. Thomas Control Room</div>
   </div>
 
+  <section class="top-box" aria-labelledby="handoff-title">
+    <h2 class="helper-title" id="handoff-title">TKJ work order to job packet</h2>
+    <p class="helper-text">Pick a step, copy the prompt, and paste it into the selected AI. Add only the work details needed for that step. Remove customer identifiers and account information before sharing.</p>
+    <div class="form-grid">
+      <label for="handoff-step">Workflow step</label>
+      <select id="handoff-step">
+        <option value="draft">1. Draft the packet in ChatGPT</option>
+        <option value="sources">2. Check material references in Gemini</option>
+        <option value="review">3. Review the packet in Claude</option>
+      </select>
+      <label for="handoff-prompt">Prompt to copy</label>
+      <textarea id="handoff-prompt" rows="7" readonly></textarea>
+    </div>
+    <div class="action-row">
+      <button type="button" class="copy-btn" id="handoff-copy">Copy prompt</button>
+      <a class="action-btn" id="handoff-open" target="_blank" rel="noopener noreferrer">Open ChatGPT</a>
+    </div>
+    <p class="mini-note" id="handoff-status" role="status"></p>
+  </section>
+
   <div class="controls">
     <div class="search-box">
       <label class="search-label" for="searchInput">Search AI tools or prompts</label>
@@ -997,5 +1017,52 @@ Rules:
     renderCustomPrompts();
   </script>
 
+<script>
+  (() => {
+    const steps = {
+      draft: {
+        name: 'ChatGPT',
+        url: 'https://chatgpt.com/',
+        prompt: 'Draft an internal TKJ job packet from the redacted work order I provide. Produce a line-by-line scope and materials list with quantities and units, an owner-only labor/materials/other-cost breakdown, and a crew checklist with protection, cleanup, photos, and walkthrough. Keep prices and margins out of the crew checklist. Mark missing quantities, prices, and approvals as unknown. Calculate contribution only when the approved price and all direct costs are supplied. Flag scope conflicts and potential change orders. End with the decisions the owner needs to make before release.'
+      },
+      sources: {
+        name: 'Gemini',
+        url: 'https://gemini.google.com/app',
+        prompt: 'Check the material specifications and any proposed price references I provide for a construction job. Use manufacturer documentation or retailer listings. For each result, give the source link, date checked, product, unit or pack size, and any location or availability limits. Label unverified items. Treat reference prices as estimates and preserve unknown quantities. Return only the source notes I can bring back to the job packet.'
+      },
+      review: {
+        name: 'Claude',
+        url: 'https://claude.ai/new',
+        prompt: 'Independently review the redacted work order and draft TKJ job packet I provide. Check each scope item, material quantity and unit, cost calculation, approval assumption, and change-order flag against the source. Check that the crew checklist excludes private financial details and includes required photo checkpoints. List issues by severity with the supporting source line and a proposed correction. Mark any missing evidence as unknown. Give a release recommendation for owner review.'
+      }
+    };
+
+    const selector = document.querySelector('#handoff-step');
+    const prompt = document.querySelector('#handoff-prompt');
+    const open = document.querySelector('#handoff-open');
+    const status = document.querySelector('#handoff-status');
+
+    function updateStep() {
+      const step = steps[selector.value];
+      prompt.value = step.prompt;
+      open.href = step.url;
+      open.textContent = 'Open ' + step.name;
+      status.textContent = '';
+    }
+
+    selector.addEventListener('change', updateStep);
+    document.querySelector('#handoff-copy').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.value);
+        status.textContent = 'Prompt copied.';
+      } catch {
+        prompt.focus();
+        prompt.select();
+        status.textContent = 'Press Ctrl+C or use your device’s Copy command.';
+      }
+    });
+    updateStep();
+  })();
+</script>
 </body>
 </html>
